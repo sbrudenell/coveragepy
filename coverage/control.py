@@ -647,6 +647,11 @@ class Coverage(TConfigurable):
                 debug=self._debug,
                 no_disk=self._no_disk,
             )
+            if not self._data_to_close:
+                print("_init_data: registering")
+                atexit.register(self._cleanup_data_for_reporting)
+            print("_init_data: add", self._data, "now", self._data_to_close)
+            self._data_to_close.append(self._data)
 
     def start(self) -> None:
         """Start measuring code coverage.
@@ -1048,9 +1053,12 @@ class Coverage(TConfigurable):
             mapped_data = CoverageData(warn=self._warn, debug=self._debug, no_disk=True)
             if self._data is not None:
                 mapped_data.update(self._data, map_path=self._make_aliases().map)
+            print("_prepare: dereffed", self._data, "->", mapped_data)
             self._data = mapped_data
             if not self._data_to_close:
+                print("_prepare: registering")
                 atexit.register(self._cleanup_data_for_reporting)
+            print("_prepare: added", mapped_data, "now", self._data_to_close)
             self._data_to_close.append(mapped_data)
 
     def _cleanup_data_for_reporting(self) -> None:

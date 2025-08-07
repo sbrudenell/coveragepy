@@ -289,6 +289,7 @@ class CoverageData:
         if self._debug.should("dataio"):
             self._debug.write(f"Opening data file {self._filename!r}")
         self._dbs[threading.get_ident()] = SqliteDb(self._filename, self._debug)
+        print("_open_db: created", self._dbs[threading.get_ident()])
         self._read_db()
 
     def _read_db(self) -> None:
@@ -405,6 +406,7 @@ class CoverageData:
             )
         script = zlib.decompress(data[1:]).decode("utf-8")
         self._dbs[threading.get_ident()] = db = SqliteDb(self._filename, self._debug)
+        print("loads: create-and-close", db)
         with db:
             db.executescript(script)
         self._read_db()
@@ -1072,6 +1074,7 @@ class CoverageData:
 
         """
         with SqliteDb(":memory:", debug=NoDebugging()) as db:
+            print("sys_info: create-and-close", db)
             with db.execute("pragma temp_store") as cur:
                 temp_store = [row[0] for row in cur]
             with db.execute("pragma compile_options") as cur:
